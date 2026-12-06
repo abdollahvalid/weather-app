@@ -1,0 +1,6 @@
+streamlit
+requests
+pillow
+arabic-reshaper
+python-bidi
+moviepy
