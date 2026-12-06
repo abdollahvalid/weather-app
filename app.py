@@ -140,7 +140,11 @@ if st.button("ساخت و دانلود میان‌پرده", type="primary"):
                     with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as bf:
                         bf.write(bg_video.getvalue())
                         bg = VideoFileClip(bf.name).loop(duration=10)
-                        img_clip = CompositeVideoClip([bg.resize((1920,1080)), img_clip])
+                        try:
+    bg_resized = bg.resize((1920, 1080))
+except Exception:
+    bg_resized = bg
+img_clip = CompositeVideoClip([bg_resized, img_clip])
                 clips.append(img_clip)
 
         if end_title:
