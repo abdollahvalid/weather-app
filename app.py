@@ -8,7 +8,6 @@ from moviepy.editor import (
     concatenate_videoclips, CompositeVideoClip
 )
 import tempfile
-import os
 from datetime import datetime
 
 st.set_page_config(page_title="گزارش وضع هوا", layout="wide")
@@ -110,7 +109,11 @@ def create_group_graphic(cities_weather):
     return img
 
 st.sidebar.header("تنظیمات پخش")
-selected = st.sidebar.multiselect("انتخاب گروه‌ها", list(GROUPS.keys()), default=list(GROUPS.keys())[:3])
+selected = st.sidebar.multiselect(
+    "انتخاب گروه‌ها",
+    list(GROUPS.keys()),
+    default=list(GROUPS.keys())[:3]
+)
 
 st.subheader("فایل‌های مشترک")
 bg_video = st.file_uploader("کلیپ زمینه", type=["mp4", "mov"])
@@ -125,26 +128,33 @@ if st.button("ساخت و دانلود میان‌پرده", type="primary"):
 
     with st.spinner("در حال ساخت ویدیو..."):
         clips = []
+
         if start_title:
             with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as f:
                 f.write(start_title.getvalue())
                 clips.append(VideoFileClip(f.name).set_duration(5))
 
         for gname in selected:
-            weather_data = {city: get_weather(lat, lon) for city, (lat, lon) in GROUPS[gname].items()}
+            weather_data = {
+                city: get_weather(lat, lon)
+                for city, (lat, lon) in GROUPS[gname].items()
+            }
             graphic = create_group_graphic(weather_data)
+
             with tempfile.NamedTemporaryFile(delete=False, suffix=".png") as f:
                 graphic.save(f.name)
                 img_clip = ImageClip(f.name).set_duration(10)
+
                 if bg_video:
                     with tempfile.NamedTemporaryFile(delete=False, suffix=".mp4") as bf:
                         bf.write(bg_video.getvalue())
                         bg = VideoFileClip(bf.name).loop(duration=10)
                         try:
-    bg_resized = bg.resize((1920, 1080))
-except Exception:
-    bg_resized = bg
-img_clip = CompositeVideoClip([bg_resized, img_clip])
+                            bg_resized = bg.resize((1920, 1080))
+                        except Exception:
+                            bg_resized = bg
+                        img_clip = CompositeVideoClip([bg_resized, img_clip])
+
                 clips.append(img_clip)
 
         if end_title:
@@ -158,8 +168,14 @@ img_clip = CompositeVideoClip([bg_resized, img_clip])
                 with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as mf:
                     mf.write(music.getvalue())
                     final = final.set_audio(AudioFileClip(mf.name))
+
             output = "weather_final.mp4"
             final.write_videofile(output, bitrate="6000k", fps=30, codec="libx264")
+
             with open(output, "rb") as f:
-                st.download_button("دانلود ویدیو", f, file_name="گزارش_هوا.mp4")
-            st.success("آماده شد!")
+                st.download_button(
+                    "دانلود ویدیو نهایی",
+                    f,
+                    file_name=f"گزارش_هوا_{datetime.now().strftime('%Y%m%d')}.mp4"
+                )
+            st.success("میان‌پرده با موفقیت ساخته شد!")
