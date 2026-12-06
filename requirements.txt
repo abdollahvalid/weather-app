@@ -3,4 +3,6 @@ requests
 pillow
 arabic-reshaper
 python-bidi
-moviepy
+moviepy==1.0.3
+imageio
+imageio-ffmpeg
